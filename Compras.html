@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>nome_da_sua_empresa | Setor de Compras</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="icon-192.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --brand-navy: #0f172a;
+            --brand-blue: #1a4a7a;
+            --brand-accent: #2563eb;
+            --brand-gold: #F2C300;
+            --surface: #ffffff;
+            --bg-app: #eef2f6;
+            --borda: #64748b;
+            --borda-forte: #475569;
+            --erro: #dc2626;
+            --verde: #059669;
+            --laranja: #d97706;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --base-font: 13px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+            --shadow-md: 0 8px 18px -4px rgba(15, 23, 42, 0.14);
+            --shadow-card-hover: 0 16px 32px -4px rgba(15, 23, 42, 0.42);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: clip;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background:
+                radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.07), transparent 36%),
+                radial-gradient(circle at 88% 8%, rgba(242, 195, 0, 0.10), transparent 34%),
+                var(--bg-app);
+            color: var(--text-main);
+            font-size: var(--base-font);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* OVERLAY DE CARREGAMENTO */
+        #loadingOverlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(248, 250, 252, 0.84);
+            backdrop-filter: blur(3px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            gap: 14px;
+        }
+
+        #loadingOverlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 42px;
+            height: 42px;
+            border: 4px solid #cbd5e1;
+            border-top-color: var(--brand-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .loading-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* TOPBAR CORPORATIVA */
+        .topbar {
+            background: linear-gradient(90deg, #0b1120 0%, #0f172a 60%, #172554 100%);
+            color: #ffffff;
+            min-height: 62px;
+            padding: 8px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-bottom: 3px solid var(--brand-gold);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.22);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+            flex-wrap: wrap;
+        }
+
+        .brand-divider {
+            width: 1px;
+            height: 24px;
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 7px;
+            min-height: 36px;
+        }
+
+        .logo-nome_da_sua_empresa {
+            height: 28px;
+            width: auto;
+            max-width: 130px;
+            object-fit: contain;
+            display: none;
+        }
+
+        .logo-nome_da_sua_empresa.visible {
+            display: block;
+        }
+
+        .logo-placeholder {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--brand-gold);
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .logo-placeholder.hidden {
+            display: none;
+        }
+
+        .app-title-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .app-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .app-title {
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #ffffff;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .app-subtitle {
+            font-size: 11px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .topbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* DROPDOWN MÓDULOS */
+        .dropdown {
+            position: relative;
+        }
+
+        .dropbtn {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 12px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.15s ease;
+        }
+
+        .dropbtn:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            background: var(--surface);
+            min-width: 230px;
+            box-shadow: 0 12px 26px -5px rgba(15, 23, 42, 0.28);
+            border: 1.5px solid var(--borda);
+            border-radius: 8px;
+            z-index: 1000;
+            padding: 6px;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        .dropdown-content a {
+            color: var(--text-main);
+            padding: 9px 12px;
+            text-decoration: none;
+            display: block;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: background 0.15s;
+        }
+
+        .dropdown-content a:hover {
+            background: #e2e8f0;
+            color: var(--brand-accent);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* CARDS DE RESUMO (KPIs) */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            padding: 16px 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            border: 1.5px solid var(--borda);
+            border-left: 5px solid var(--brand-blue);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            min-width: 0;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px -4px rgba(15, 23, 42, 0.32);
+            border-color: var(--brand-navy);
+        }
+
+        .kpi-card.destaque {
+            background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+            border-color: var(--borda-forte);
+        }
+
+        .kpi-card.pendente {
+            background: linear-gradient(135deg, #ffffff 0%, #fefce8 100%);
+            border-left-color: #ca8a04;
+            border-color: var(--borda-forte);
+        }
+
+        .kpi-card.concedida {
+            border-left-color: var(--verde);
+            border-color: var(--borda-forte);
+        }
+
+        .kpi-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .kpi-value {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--brand-blue);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .kpi-card.pendente .kpi-value { color: #854d0e; }
+        .kpi-card.concedida .kpi-value { color: var(--verde); }
+
+        /* TOOLBAR / FILTROS */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            background: var(--surface);
+            padding: 14px 18px;
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1.5px solid var(--borda);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            min-width: 0;
+        }
+
+        .filter-label {
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        input, select {
+            height: 36px;
+            padding: 0 11px;
+            border-radius: 6px;
+            border: 1.5px solid var(--borda);
+            font-size: 12.5px;
+            font-family: inherit;
+            color: var(--text-main);
+            background: #ffffff;
+            min-width: 0;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--brand-accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+        }
+
+        #campoBusca {
+            min-width: 220px;
+        }
+
+        /* GRID PRINCIPAL */
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+            gap: 18px;
+            align-items: start;
+        }
+
+        .card-container {
+            background: var(--surface);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-sm);
+            border: 1.5px solid var(--borda);
+            height: 680px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .card-container:hover {
+            box-shadow: 0 14px 26px -4px rgba(15, 23, 42, 0.24);
+            border-color: var(--brand-navy);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1.5px solid var(--borda);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-title {
+            margin: 0;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .ranking-header {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+            background: #e2e8f0;
+            border: 1px solid var(--borda);
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .scroll-area {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding: 2px 6px 8px 2px;
+        }
+
+        .scroll-area::-webkit-scrollbar { width: 7px; }
+        .scroll-area::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        .scroll-area::-webkit-scrollbar-thumb { background: var(--borda-forte); border-radius: 10px; }
+
+        /* LISTA ESQUERDA (ITENS REGISTRADOS) */
+        .registro-item {
+            border: 1.5px solid var(--borda);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            font-size: 12.5px;
+            background: #ffffff;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+
+        .registro-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card-hover);
+            border-color: var(--brand-navy);
+        }
+
+        .registro-item:hover .desc-texto {
+            font-weight: 700;
+            color: #020617;
+        }
+
+        .item-topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tags-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .tag {
+            background: #f1f5f9;
+            border: 1px solid #94a3b8;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 11.5px;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .tag b { color: var(--brand-blue); }
+
+        .qtd-tag {
+            background: #dcfce7;
+            border: 1px solid #059669;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: 700;
+            color: #166534;
+            font-size: 11.5px;
+        }
+
+        .desc-texto {
+            color: #334155;
+            line-height: 1.45;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        /* RANKING DIREITA (ACORDEÃO) */
+        .ranking-item {
+            display: flex;
+            flex-direction: column;
+            border: 1.5px solid var(--borda);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .ranking-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px -4px rgba(15, 23, 42, 0.3);
+            border-color: var(--brand-navy);
+        }
+
+        .item-main-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            gap: 10px;
+            cursor: pointer;
+            transition: background 0.15s;
+            background: #ffffff;
+        }
+
+        .item-main-row:hover { background: #f8fafc; }
+
+        .ranking-content {
+            flex-grow: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .count-badge {
+            background: var(--brand-blue);
+            color: #ffffff;
+            border: 1px solid var(--brand-navy);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .ref-sub {
+            color: var(--text-muted);
+            font-size: 11.5px;
+            margin-left: 6px;
+        }
+
+        /* SUB-LINHAS */
+        .sub-rows-container {
+            background: #f1f5f9;
+            display: none;
+            border-top: 1.5px solid var(--borda);
+            border-left: 4px solid var(--brand-gold);
+        }
+
+        .sub-row {
+            display: flex;
+            align-items: center;
+            padding: 8px 14px;
+            font-size: 12px;
+            border-bottom: 1px solid #cbd5e1;
+            gap: 10px;
+            color: #1e293b;
+        }
+
+        .sub-row:last-child { border-bottom: none; }
+        .sub-row b { color: var(--brand-blue); }
+
+        .ranking-item.expanded .sub-rows-container { display: block; }
+        .ranking-item.expanded .btn-expander { transform: rotate(90deg); color: var(--brand-blue); }
+        .btn-expander { font-size: 10px; color: #64748b; transition: 0.2s; display: inline-block; width: 12px; }
+
+        /* BOTÕES */
+        .btn {
+            padding: 8px 14px;
+            border-radius: 6px;
+            border: 1.5px solid transparent;
+            font-weight: 700;
+            font-size: 12px;
+            font-family: inherit;
+            cursor: pointer;
+            background: var(--brand-blue);
+            color: #ffffff;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-transform: uppercase;
+        }
+
+        .btn:hover { background: var(--brand-navy); }
+        .btn:active { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-sync {
+            background: var(--brand-gold);
+            color: #0f172a;
+            border-color: #ca8a04;
+        }
+
+        .btn-sync:hover {
+            background: #facc15;
+            box-shadow: 0 0 12px rgba(242, 195, 0, 0.35);
+        }
+
+        .btn-ghost-dark {
+            background: rgba(255, 255, 255, 0.08);
+            color: #f8fafc;
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-ghost-dark:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .btn-small {
+            padding: 6px 11px;
+            font-size: 11px;
+            background: #f8fafc;
+            color: #0f172a;
+            border: 1.5px solid var(--borda);
+        }
+
+        .btn-small:hover {
+            background: #e2e8f0;
+            border-color: var(--borda-forte);
+        }
+
+        .btn-active {
+            background: var(--brand-gold) !important;
+            color: #0f172a !important;
+            border-color: #ca8a04 !important;
+        }
+
+        .btn-excel {
+            background: #15803d;
+            color: #ffffff;
+            border-color: #166534;
+        }
+
+        .btn-excel:hover {
+            background: #166534;
+        }
+
+        .btn-pdf {
+            background: #b91c1c;
+            color: #ffffff;
+            border-color: #991b1b;
+        }
+
+        .btn-pdf:hover {
+            background: #991b1b;
+        }
+
+        .btn-clear {
+            background: #f8fafc;
+            color: var(--text-main);
+            border: 1.5px solid var(--borda);
+        }
+
+        .btn-clear:hover {
+            background: #e2e8f0;
+            border-color: var(--borda-forte);
+        }
+
+        .check-parent, .check-sub-item, #checkAll {
+            width: 15px;
+            height: 15px;
+            cursor: pointer;
+            accent-color: var(--brand-blue);
+        }
+
+        /* MODAL LOGO */
+        #logoModal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 6000;
+            padding: 16px;
+        }
+
+        #logoModal.open { display: flex; }
+
+        .logo-modal-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 440px;
+            border-radius: 10px;
+            border: 1.5px solid var(--borda-forte);
+            padding: 20px;
+            box-shadow: 0 20px 35px rgba(15, 23, 42, 0.3);
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .field label {
+            font-size: 11px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            color: #334155;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<!-- OVERLAY DE CARREGAMENTO -->
+<div id="loadingOverlay" aria-live="polite" aria-busy="true">
+    <div class="spinner"></div>
+    <span class="loading-text" id="loadingText">Sincronizando Dados...</span>
+</div>
+
+<!-- MODAL LOGO -->
+<div id="logoModal" onclick="if(event.target===this) closeLogoModal()">
+    <div class="logo-modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1.5px solid var(--borda);">
+            <h3 style="margin:0; font-size:14px; color:#0f172a;">🖼️ Configurar Logo</h3>
+            <button type="button" class="btn btn-clear" style="padding:4px 9px;" onclick="closeLogoModal()">✖</button>
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+            <label>Enviar arquivo de imagem</label>
+            <input type="file" id="logoFileInput" accept="image/*" style="height:auto; padding:6px;" onchange="handleLogoFile(event)">
+        </div>
+        <div class="field">
+            <label>Ou informar URL / caminho da imagem</label>
+            <input type="text" id="logoUrlInput" placeholder="https://exemplo.com/logo.png ou Logo nome_da_sua_empresa.png">
+        </div>
+        <div style="display:flex; justify-content:space-between; gap:8px; margin-top:16px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-pdf" onclick="clearCustomLogo()">🗑️ Remover</button>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-clear" onclick="closeLogoModal()">Cancelar</button>
+                <button type="button" class="btn btn-sync" onclick="saveLogoUrl()">✓ Aplicar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+    <div class="topbar-left">
+        <div class="dropdown">
+            <button type="button" class="dropbtn">☰ Módulos</button>
+            <div class="dropdown-content">
+                <a href="index.html">📝 Cadastro de Ocorrências</a>
+                <a href="Dashboard.html">📊 Dashboard Analytics</a>
+                <a href="Seu_link">🏢 Cálculo de Notas</a>
+            </div>
+        </div>
+
+        <div class="brand-divider"></div>
+
+        <div class="logo-box" title="Logo do sistema">
+            <img id="brandLogoImg" src="Logo nome_da_sua_empresa.png" alt="nome_da_sua_empresa Comércio Global" class="logo-nome_da_sua_empresa" onload="onLogoLoaded()" onerror="onLogoError()">
+            <span id="logoPlaceholder" class="logo-placeholder">nome_da_sua_empresa</span>
+        </div>
+
+        <div class="app-title-group">
+            <div class="app-title-row">
+                <h1 class="app-title">Setor de Compras</h1>
+                <span class="live-pill"><span class="live-dot"></span> Online</span>
+            </div>
+            <span class="app-subtitle" id="lastSyncText">Gestão de Garantias, Devoluções e Fornecedores</span>
+        </div>
+    </div>
+
+    <div class="topbar-actions">
+        <button type="button" class="btn btn-ghost-dark" onclick="openLogoModal()">🖼️ Logo</button>
+        <button type="button" class="btn btn-sync" id="btnSync" onclick="sincronizar()">🔄 Sincronizar Dados</button>
+    </div>
+</header>
+
+<main class="container">
+    <!-- INDICADORES RÁPIDOS (KPIs) -->
+    <div class="kpi-grid">
+        <div class="kpi-card destaque">
+            <span class="kpi-label">Registros Filtrados</span>
+            <span class="kpi-value" id="kpiRegistros">0</span>
+        </div>
+        <div class="kpi-card">
+            <span class="kpi-label">Total de Peças / Itens</span>
+            <span class="kpi-value" id="kpiTotalItens">0</span>
+        </div>
+        <div class="kpi-card pendente">
+            <span class="kpi-label">Aguardando / Pendentes</span>
+            <span class="kpi-value" id="kpiPendentes">0</span>
+        </div>
+        <div class="kpi-card concedida">
+            <span class="kpi-label">Garantias Concedidas</span>
+            <span class="kpi-value" id="kpiConcedidas">0</span>
+        </div>
+    </div>
+
+    <!-- BARRA DE FILTROS -->
+    <div class="toolbar">
+        <div class="filter-group">
+            <button type="button" class="btn btn-clear" onclick="limparFiltros()" title="Limpar todos os filtros">✖ Limpar</button>
+        </div>
+
+        <div class="filter-group">
+            <span class="filter-label">Período:</span>
+            <input type="date" id="dataInicio" onchange="processarFiltros()">
+            <span class="filter-label">até</span>
+            <input type="date" id="dataFim" onchange="processarFiltros()">
+        </div>
+
+        <div class="filter-group">
+            <select id="filtroTipo" onchange="processarFiltros()">
+                <option value="todos">Tipo (Todos)</option>
+                <option value="GARANTIA">Garantia</option>
+                <option value="DEVOLUÇÃO">Devolução</option>
+            </select>
+            <select id="filtroSetor" onchange="processarFiltros()">
+                <option value="todos">Status (Todos)</option>
+                <option value="CONCEDIDA">Concedida</option>
+                <option value="SOLICITADO">Solicitado</option>
+                <option value="PENDENTE">Pendente</option>
+            </select>
+            <input type="text" id="campoBusca" onkeyup="processarFiltros()" placeholder="🔍 Buscar código, marca ou cliente...">
+        </div>
+    </div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-grid">
+        <!-- COLUNA ESQUERDA -->
+        <div class="card-container">
+            <div class="card-header">
+                <h2 class="card-title">📋 Itens Registrados</h2>
+                <span id="contadorLista" style="font-size: 11.5px; color: var(--text-muted); font-weight: 700;">0 registros</span>
+            </div>
+            <div class="scroll-area" id="listaItens"></div>
+        </div>
+
+        <!-- COLUNA DIREITA -->
+        <div class="card-container" style="border-top: 5px solid var(--brand-gold);">
+            <div class="card-header">
+                <h2 class="card-title">📊 Ocorrências por Código</h2>
+                <div class="action-bar">
+                    <button type="button" class="btn btn-small" id="btnAcaoMassa" onclick="alterarStatusMassa()">⚙️ Alterar Status</button>
+                    <button type="button" class="btn btn-small btn-excel" title="Exportar Excel" onclick="exportarRankingExcel()">📊 Excel</button>
+                    <button type="button" class="btn btn-small btn-pdf" title="Exportar PDF" onclick="exportarRankingPDF()">📄 PDF</button>
+                </div>
+            </div>
+
+            <div class="ranking-header">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin:0;">
+                    <input type="checkbox" id="checkAll" onclick="toggleSelectAll(this)">
+                    <span>CÓDIGO / REFERÊNCIA</span>
+                </label>
+                <span style="margin-left: auto;">QTD / ITENS</span>
+            </div>
+
+            <div class="scroll-area" id="rankingCodigos"></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const WEB_APP_URL = "insira_seu_link_do_APPScript";
+    const LOGO_STORAGE_KEY = "nome_da_sua_empresa_compras_custom_logo";
+    let dadosCache = [];
+
+    function applyLogoSource(src) {
+        const img = document.getElementById('brandLogoImg');
+        const placeholder = document.getElementById('logoPlaceholder');
+        if (!src) {
+            img.classList.remove('visible');
+            placeholder.classList.remove('hidden');
+            return;
+        }
+        img.src = src;
+    }
+
+    function onLogoLoaded() {
+        document.getElementById('brandLogoImg').classList.add('visible');
+        document.getElementById('logoPlaceholder').classList.add('hidden');
+    }
+
+    function onLogoError() {
+        document.getElementById('brandLogoImg').classList.remove('visible');
+        document.getElementById('logoPlaceholder').classList.remove('hidden');
+    }
+
+    function openLogoModal() {
+        const saved = localStorage.getItem(LOGO_STORAGE_KEY) || '';
+        document.getElementById('logoUrlInput').value = saved.startsWith('data:') ? '' : saved;
+        document.getElementById('logoFileInput').value = '';
+        document.getElementById('logoModal').classList.add('open');
+    }
+
+    function closeLogoModal() {
+        document.getElementById('logoModal').classList.remove('open');
+    }
+
+    function handleLogoFile(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const dataUrl = e.target.result;
+            localStorage.setItem(LOGO_STORAGE_KEY, dataUrl);
+            applyLogoSource(dataUrl);
+            closeLogoModal();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function saveLogoUrl() {
+        const url = document.getElementById('logoUrlInput').value.trim();
+        if (!url) return;
+        localStorage.setItem(LOGO_STORAGE_KEY, url);
+        applyLogoSource(url);
+        closeLogoModal();
+    }
+
+    function clearCustomLogo() {
+        localStorage.removeItem(LOGO_STORAGE_KEY);
+        applyLogoSource('');
+        closeLogoModal();
+    }
+
+    (function initSavedLogo() {
+        const saved = localStorage.getItem(LOGO_STORAGE_KEY);
+        if (saved) applyLogoSource(saved);
+    })();
+
+    function mostrarCarregamento(mensagem = "Sincronizando indicadores...") {
+        document.getElementById("loadingText").innerText = mensagem;
+        document.getElementById("loadingOverlay").classList.add("active");
+    }
+
+    function ocultarCarregamento() {
+        document.getElementById("loadingOverlay").classList.remove("active");
+    }
+
+    async function sincronizar() {
+        const btn = document.getElementById("btnSync");
+        btn.innerText = "⏳ Atualizando...";
+        btn.disabled = true;
+        mostrarCarregamento("Sincronizando indicadores...");
+
+        try {
+            const res = await fetch(`${WEB_APP_URL}?t=${Date.now()}`);
+            dadosCache = await res.json();
+            const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('lastSyncText').innerText = `Sincronizado às ${hora} • Garantias, Devoluções e Fornecedores`;
+            processarFiltros();
+        } catch (e) {
+            console.error(e);
+            alert("Erro ao sincronizar dados.");
+        } finally {
+            ocultarCarregamento();
+            btn.innerText = "🔄 Sincronizar Dados";
+            btn.disabled = false;
+        }
+    }
+
+    function limparFiltros() {
+        document.getElementById("campoBusca").value = "";
+        document.getElementById("filtroTipo").value = "todos";
+        document.getElementById("filtroSetor").value = "todos";
+        document.getElementById("dataInicio").value = "";
+        document.getElementById("dataFim").value = "";
+        processarFiltros();
+    }
+
+    function processarFiltros() {
+        const termo = document.getElementById("campoBusca").value.toLowerCase().trim();
+        const tipo = document.getElementById("filtroTipo").value;
+        const setor = document.getElementById("filtroSetor").value;
+        const ini = document.getElementById("dataInicio").value;
+        const fim = document.getElementById("dataFim").value;
+
+        let filtrados = dadosCache.filter(d => {
+            const dNf = d.data_nf ? d.data_nf.substring(0, 10) : "";
+            const matchData = (!ini || dNf >= ini) && (!fim || dNf <= fim);
+            const matchTipo = tipo === "todos" || d.tipo === tipo;
+            const matchSetor = setor === "todos" || (d.setor_compras || "").toUpperCase().includes(setor.toUpperCase());
+
+            const matchBusca = termo === "" ||
+                String(d.codigo || "").toLowerCase().includes(termo) ||
+                String(d.marca || "").toLowerCase().includes(termo) ||
+                String(d.cliente || "").toLowerCase().includes(termo) ||
+                String(d.referencia || "").toLowerCase().includes(termo);
+
+            return matchData && matchTipo && matchSetor && matchBusca;
+        });
+
+        document.getElementById('checkAll').checked = false;
+        renderizar(filtrados);
+        atualizarEstiloBotao();
+    }
+
+    function renderizar(lista) {
+        const boxLista = document.getElementById("listaItens");
+        document.getElementById("contadorLista").innerText = `${lista.length} registro(s)`;
+
+        let somaItens = 0;
+        let qtdPendentes = 0;
+        let qtdConcedidas = 0;
+
+        boxLista.innerHTML = lista.map(item => {
+            let cor = "#334155", bg = "#e2e8f0";
+            const s = (item.setor_compras || "").toUpperCase();
+            if (s.includes("PENDENTE")) { cor = "#854d0e"; bg = "#fef08a"; qtdPendentes++; }
+            else if (s.includes("SOLICITADO")) { cor = "#1e3a8a"; bg = "#dbeafe"; }
+            else if (s.includes("CONCEDIDA")) { cor = "#166534"; bg = "#dcfce7"; qtdConcedidas++; }
+
+            const qtdItem = Number(item.qt !== undefined ? item.qt : (item.QUANTIDADE !== undefined ? item.QUANTIDADE : (item.quantidade !== undefined ? item.quantidade : 1))) || 1;
+            somaItens += qtdItem;
+
+            return `
+                <div class="registro-item">
+                    <div class="item-topo">
+                        <div class="tags-group">
+                            <span class="tag">Cód: <b>${item.codigo}</b></span>
+                            <span class="tag">Ref: <b>${item.referencia || '-'}</b></span>
+                            <span class="tag">Marca: <b>${item.marca || '-'}</b></span>
+                            <span class="tag">Cliente: <b>${item.cliente || '-'}</b></span>
+                            <span class="qtd-tag">Qtd: ${qtdItem}</span>
+                        </div>
+                        <span style="font-size:11px; font-weight:800; padding:3px 10px; border-radius:999px; border:1px solid rgba(15,23,42,0.15); color:${cor}; background:${bg};">${item.setor_compras || '---'}</span>
+                    </div>
+                    <div class="desc-texto"><b>Descrição:</b> ${item.descricao || 'Sem descrição'}</div>
+                </div>`;
+        }).join('');
+
+        document.getElementById("kpiRegistros").innerText = lista.length;
+        document.getElementById("kpiTotalItens").innerText = somaItens;
+        document.getElementById("kpiPendentes").innerText = qtdPendentes;
+        document.getElementById("kpiConcedidas").innerText = qtdConcedidas;
+
+        const contagem = {};
+        lista.forEach(d => {
+            if (d.codigo) {
+                if (!contagem[d.codigo]) {
+                    contagem[d.codigo] = {
+                        registros: 0,
+                        totalItens: 0,
+                        ref: d.referencia,
+                        unidades: []
+                    };
+                }
+                contagem[d.codigo].registros++;
+
+                const qtdReg = Number(d.qt !== undefined ? d.qt : (d.QUANTIDADE !== undefined ? d.QUANTIDADE : (d.quantidade !== undefined ? d.quantidade : 1))) || 1;
+                contagem[d.codigo].totalItens += qtdReg;
+
+                contagem[d.codigo].unidades.push({ id: d.realIdx, cliente: d.cliente, status: d.setor_compras, qtd: qtdReg });
+            }
+        });
+
+        const ranking = Object.entries(contagem).sort((a, b) => b[1].totalItens - a[1].totalItens);
+        const boxRanking = document.getElementById("rankingCodigos");
+
+        boxRanking.innerHTML = ranking.map(([cod, info]) => `
+            <div class="ranking-item" id="group-${cod}">
+                <div class="item-main-row" onclick="this.parentElement.classList.toggle('expanded')">
+                    <input type="checkbox" class="check-parent" onclick="toggleGroup(this, '${cod}'); event.stopPropagation();">
+                    <span class="btn-expander">▶</span>
+                    <div class="ranking-content">
+                        <span><b>${cod}</b> <span class="ref-sub">${info.ref || '---'}</span></span>
+                        <span class="count-badge" title="QTD REG / QTD ITENS">${info.registros} reg(s) | ${info.totalItens} itens</span>
+                    </div>
+                </div>
+                <div class="sub-rows-container">
+                    ${info.unidades.map(u => `
+                        <div class="sub-row">
+                            <input type="checkbox" class="check-sub-item" data-idx="${u.id}" onclick="atualizarEstiloBotao(); event.stopPropagation();">
+                            <span><b>ID ${u.id}:</b> ${u.cliente} — Qtd: <b>${u.qtd}</b> <small>(${u.status || '---'})</small></span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function toggleSelectAll(source) {
+        document.querySelectorAll('.check-parent, .check-sub-item').forEach(c => c.checked = source.checked);
+        atualizarEstiloBotao();
+    }
+
+    function toggleGroup(source, cod) {
+        document.querySelectorAll(`#group-${cod} .check-sub-item`).forEach(c => c.checked = source.checked);
+        atualizarEstiloBotao();
+    }
+
+    function atualizarEstiloBotao() {
+        const n = document.querySelectorAll('.check-sub-item:checked').length;
+        const btn = document.getElementById("btnAcaoMassa");
+        btn.className = n > 0 ? "btn btn-small btn-active" : "btn btn-small";
+        btn.innerText = n > 0 ? `⚙️ Alterar (${n})` : "⚙️ Alterar Status";
+    }
+
+    async function alterarStatusMassa() {
+        const selecionados = Array.from(document.querySelectorAll('.check-sub-item:checked')).map(cb => cb.getAttribute('data-idx'));
+        if (selecionados.length === 0) return alert("Selecione as unidades primeiro.");
+
+        const res = prompt(`Alterar ${selecionados.length} itens?\n1-SOLICITADO, 2-PENDENTE, 3-CONCEDIDA`);
+        let status = "";
+        if (res === "1") status = "SOLICITADO";
+        else if (res === "2") status = "PENDENTE";
+        else if (res === "3") status = "CONCEDIDA";
+        else return;
+
+        if (!confirm(`Confirmar "${status}" para ${selecionados.length} itens?`)) return;
+
+        const btn = document.getElementById("btnAcaoMassa");
+        btn.innerText = "⏳ Gravando...";
+        btn.disabled = true;
+        mostrarCarregamento("Atualizando status dos itens...");
+
+        try {
+            await fetch(`${WEB_APP_URL}?action=editBulkById`, {
+                method: "POST",
+                mode: "no-cors",
+                body: JSON.stringify({ ids: selecionados, novoStatus: status })
+            });
+
+            setTimeout(async () => {
+                await sincronizar();
+                btn.disabled = false;
+                alert("Atualizado com sucesso!");
+            }, 2000);
+        } catch (e) {
+            ocultarCarregamento();
+            alert("Erro.");
+            btn.disabled = false;
+        }
+    }
+
+    sincronizar();
+
+    function exportarRankingExcel() {
+        try {
+            if (typeof XLSX === 'undefined') {
+                alert("Erro: Biblioteca de Excel não carregada.");
+                return;
+            }
+
+            const termo = document.getElementById("campoBusca").value.toLowerCase().trim();
+            const tipo = document.getElementById("filtroTipo").value;
+            const setor = document.getElementById("filtroSetor").value;
+            const ini = document.getElementById("dataInicio").value;
+            const fim = document.getElementById("dataFim").value;
+
+            const listaFiltrada = dadosCache.filter(d => {
+                const dNf = d.data_nf ? d.data_nf.substring(0, 10) : "";
+                const matchData = (!ini || dNf >= ini) && (!fim || dNf <= fim);
+                const matchTipo = tipo === "todos" || d.tipo === tipo;
+                const matchSetor = setor === "todos" || (d.setor_compras || "").toUpperCase().includes(setor.toUpperCase());
+                const matchBusca = termo === "" ||
+                    String(d.codigo || "").toLowerCase().includes(termo) ||
+                    String(d.marca || "").toLowerCase().includes(termo) ||
+                    String(d.cliente || "").toLowerCase().includes(termo) ||
+                    String(d.referencia || "").toLowerCase().includes(termo);
+                return matchData && matchTipo && matchSetor && matchBusca;
+            });
+
+            if (listaFiltrada.length === 0) return alert("Não há dados para exportar.");
+
+            const contagem = {};
+            listaFiltrada.forEach(d => {
+                const cod = String(d.codigo || "S-COD");
+                const qtdReg = Number(d.qt !== undefined ? d.qt : (d.QUANTIDADE !== undefined ? d.QUANTIDADE : (d.quantidade !== undefined ? d.quantidade : 1))) || 1;
+
+                if (!contagem[cod]) {
+                    contagem[cod] = {
+                        "COD": cod,
+                        "REFERENCIA": d.referencia || "---",
+                        "QTD REG": 0,
+                        "QTD ITENS": 0
+                    };
+                }
+                contagem[cod]["QTD REG"]++;
+                contagem[cod]["QTD ITENS"] += qtdReg;
+            });
+
+            const dataFinal = Object.values(contagem);
+            const agora = new Date();
+            const carimboTempo = `Relatório gerado em: ${agora.toLocaleDateString('pt-BR')} às ${agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+
+            const worksheetData = [
+                [carimboTempo],
+                [""],
+                ["COD", "REFERENCIA", "QTD REG", "QTD ITENS"]
+            ];
+
+            dataFinal.forEach(item => {
+                worksheetData.push([item["COD"], item["REFERENCIA"], item["QTD REG"], item["QTD ITENS"]]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(worksheetData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Resumo");
+            ws['!cols'] = [{ wch: 20 }, { wch: 30 }, { wch: 15 }, { wch: 15 }];
+
+            XLSX.writeFile(wb, `Relatorio_Consolidado_${agora.getTime()}.xlsx`);
+        } catch (err) {
+            alert("Erro técnico: " + err.message);
+        }
+    }
+
+    function exportarRankingPDF() {
+        const conteudo = document.getElementById("rankingCodigos").innerHTML;
+        const janelaImpressao = window.open('', '', 'height=700,width=900');
+
+        janelaImpressao.document.write('<html><head><title>Relatório nome_da_sua_empresa - Resumo de Itens</title>');
+        janelaImpressao.document.write(`
+            <style>
+                body { font-family: 'Inter', 'Segoe UI', Arial, sans-serif; padding: 40px; color: #0f172a; }
+                h2 { color: #1a4a7a; border-bottom: 2px solid #F2C300; padding-bottom: 10px; margin-bottom: 5px; }
+                .data-geracao { font-size: 12px; color: #475569; margin-bottom: 24px; display: block; }
+                .report-cols-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    font-size: 11px;
+                    font-weight: 800;
+                    text-transform: uppercase;
+                    letter-spacing: 0.04em;
+                    color: #334155;
+                    background: #f1f5f9;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 6px;
+                    padding: 10px 14px;
+                    margin-bottom: 8px;
+                }
+                .report-cols-left { display: flex; gap: 28px; align-items: center; }
+                input[type="checkbox"], .btn-expander, .sub-rows-container { display: none !important; }
+                .ranking-item { border-bottom: 1px solid #cbd5e1; padding: 12px 14px; page-break-inside: avoid; }
+                .item-main-row { display: flex; justify-content: space-between; align-items: center; font-size: 12pt; }
+                .ranking-content { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 16px; }
+                .ranking-content > span:first-child { display: flex; align-items: center; gap: 28px; }
+                .count-badge { font-weight: 700; color: #1a4a7a; border: 1.5px solid #1a4a7a; padding: 3px 10px; border-radius: 4px; white-space: nowrap; }
+                .ref-sub { color: #475569; font-style: normal; margin-left: 0; }
+                @media print { @page { margin: 2cm; } }
+            </style>
+        `);
+        janelaImpressao.document.write('</head><body>');
+        janelaImpressao.document.write('<h2>Relatório Consolidado de Ocorrências</h2>');
+        janelaImpressao.document.write('<span class="data-geracao">Emitido em: ' + new Date().toLocaleString() + '</span>');
+        janelaImpressao.document.write(`
+            <div class="report-cols-header">
+                <div class="report-cols-left">
+                    <span>COD</span>
+                    <span>REFERENCIA</span>
+                </div>
+                <span>QTD REG / QTD ITENS</span>
+            </div>
+        `);
+        janelaImpressao.document.write('<div class="main-content">' + conteudo + '</div>');
+        janelaImpressao.document.write('</body></html>');
+        janelaImpressao.document.close();
+        setTimeout(() => { janelaImpressao.print(); }, 500);
+    }
+</script>
+</body>
+</html>
